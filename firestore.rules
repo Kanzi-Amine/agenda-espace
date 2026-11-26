@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Réservations : tout le monde peut lire, réserver et annuler (pas de compte requis).
+    match /bookings/{id} {
+      allow read: if true;
+
+      // Création : seulement une réservation bien formée, au nom d'une des personnes prévues.
+      allow create: if id.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}$')
+        && request.resource.data.keys().hasOnly(['person', 'date', 'hour', 'week', 'at'])
+        && request.resource.data.person in ['Caroline', 'Georg', 'Florence']
+        && request.resource.data.date is string
+        && id.matches('^' + request.resource.data.date + '_.*')
+        && request.resource.data.hour is int
+        && request.resource.data.hour >= 0 && request.resource.data.hour <= 23
+        && request.resource.data.week.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+
+      // Personne ne peut écraser la réservation de quelqu'un d'autre.
+      allow update: if false;
+
+      // Annulation libre (choix assumé pour une petite équipe de confiance).
+      allow delete: if true;
+    }
+
+    // Tout le reste est fermé.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

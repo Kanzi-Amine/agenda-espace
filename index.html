@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Réservations espace de travail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, pratique, outil du quotidien pour trois personnes.
+   IDEA: un planning papier de la semaine où les plages ouvertes sont passées au surligneur.
+   PICTURE: la grille de la semaine elle-même, en haut, plages ouvertes surlignées, réservations en couleur pleine.
+   COLOUR and TYPE: blanc net, encre presque noire, jaune surligneur pour l'ouvert; une couleur par personne. Manrope.
+   LAYOUT: titre modeste + identité, puis la grille sur toute la largeur; récap par personne dessous. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf9,#121316);--card:light-dark(#ffffff,#1b1d22);--ink:light-dark(#17181c,#eeeef0);--mute:light-dark(#6b6e76,#9a9da6);
+--line:light-dark(#e6e5e0,#2a2d34);--hl:light-dark(#fff1a8,#4a4116);--hl2:light-dark(#ffe866,#625518);--hlink:light-dark(#6b5a00,#ffe27a);
+--hatch:light-dark(#f1f0ec,#191b1f);--focus:#2D6BE0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,14px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0}
+.top{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between;margin-bottom:22px}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.who>span{font-weight:700;font-size:14px;margin-right:4px}
+.who.ask{animation:nudge .6s ease 2}
+@keyframes nudge{50%{transform:translateX(6px)}}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 8px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Manrope,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--p);box-shadow:inset 0 0 0 1.5px var(--p);background:color-mix(in srgb,var(--p) 10%,var(--card))}
+.av{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--p);color:#fff;font:800 13px Manrope,sans-serif;flex:none}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.nav b{font-size:18px;margin:0 8px;white-space:nowrap}
+button{font-family:inherit}
+.btn{white-space:nowrap;min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:15px;cursor:pointer}
+.btn:hover{border-color:var(--mute)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.status{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.status.ok i{background:#22a06b}.status.warn i{background:#e0603a}
+.grid{display:grid;grid-template-columns:52px repeat(var(--n,3),minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 12px 32px -20px rgba(0,0,0,.25)}
+.dh{padding:14px 12px 12px;border-bottom:1px solid var(--line);border-left:1px solid var(--line)}
+.dh h2{margin:0;font-size:17px;line-height:1.2}
+.dh small{display:block;color:var(--mute);font-size:13px}
+.dh .rng{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;background:var(--hl2);color:var(--hlink);padding:1px 8px;border-radius:6px;white-space:nowrap}
+.dh .all{margin-top:8px;display:block;background:none;border:0;padding:6px 0;min-height:32px;color:var(--hlink);font-weight:700;font-size:13px;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.dh.today h2::after{content:"aujourd’hui";margin-left:8px;font-size:12px;font-weight:700;color:#fff;background:var(--ink);padding:2px 7px;border-radius:999px;vertical-align:2px}
+:root .dh.today h2::after{color:var(--bg)}
+.hr{font-size:13px;color:var(--mute);text-align:right;padding:6px 8px 0 0;border-top:1px solid var(--line);white-space:nowrap}
+.c{height:58px;border-top:1px solid var(--line);border-left:1px solid var(--line);position:relative;padding:4px}
+.c.off{background:repeating-linear-gradient(135deg,transparent 0 7px,var(--hatch) 7px 14px)}
+.c.open{background:var(--hl)}
+.c.first{box-shadow:inset 0 3px 0 var(--hl2)}
+.slot{width:100%;height:100%;border:0;border-radius:10px;background:transparent;color:var(--hlink);font:700 14px Manrope,sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px;padding:0 10px;text-align:left}
+.slot.free:hover{background:var(--hl2)}
+.slot.free .plus{opacity:.55}
+.slot.free:hover .plus{opacity:1}
+.slot.mine,.slot.theirs{background:var(--p);color:#fff;box-shadow:0 2px 6px -2px color-mix(in srgb,var(--p) 70%,transparent)}
+.slot.theirs{cursor:pointer}
+.slot .av{background:rgba(255,255,255,.25);width:26px;height:26px}
+.slot .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot .t{margin-left:auto;font-weight:600;font-size:12px;opacity:.85;white-space:nowrap}
+.slot.past{opacity:.45;cursor:default}
+.slot.free.past{color:var(--mute)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:18px}
+.pc{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.pc b{display:block;line-height:1.2}.pc small{color:var(--mute);font-size:13px}
+.pc .meter{height:6px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}
+.pc .meter i{display:block;height:100%;background:var(--p);border-radius:9px;transition:width .3s}
+.key{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;font-size:13px;color:var(--mute)}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{width:16px;height:16px;border-radius:4px;border:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:10px 10px 10px 18px;border-radius:14px;display:flex;gap:12px;align-items:center;font-weight:600;font-size:15px;transition:transform .25s ease;max-width:calc(100vw - 24px);z-index:5}
+.toast.on{transform:translate(-50%,0)}
+.toast button{min-height:40px;border:0;border-radius:10px;padding:0 14px;background:color-mix(in srgb,var(--bg) 18%,transparent);color:inherit;font-weight:700;cursor:pointer}
+.toast button:empty{display:none}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+@media(max-width:600px){.grid{grid-template-columns:40px repeat(var(--n,3),minmax(0,1fr));border-radius:14px}.dh{padding:10px 6px}.dh h2{font-size:15px}.dh .rng{font-size:11px;padding:1px 5px}.dh.today h2::after{display:none}.hr{font-size:11px;padding-right:4px}.c{height:52px;padding:3px}.slot{padding:0 6px;font-size:12px;gap:5px}.slot .t,.slot.free .lbl{display:none}.slot .av{width:22px;height:22px;font-size:11px}.nav b{font-size:16px;margin:0 4px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="band">
+  <div class="top">
+    <div>
+      <h1>Espace de travail partagé</h1>
+      <p class="sub">Réserve tes heures dans les plages ouvertes, surlignées en jaune.</p>
+    </div>
+    <div class="who" id="who" role="group" aria-label="Qui es-tu ?"><span>Je suis</span></div>
+  </div>
+  <div class="bar">
+    <div class="nav">
+      <button class="btn" id="prev" aria-label="Semaine précédente">‹</button>
+      <b id="wk"></b>
+      <button class="btn" id="next" aria-label="Semaine suivante">›</button>
+      <button class="btn" id="today">Cette semaine</button>
+    </div>
+    <div class="status" id="status"><i></i><span>Connexion…</span></div>
+  </div>
+  <div class="grid" id="grid" aria-label="Planning de la semaine"></div>
+  <div class="key"><span><i style="background:var(--hl)"></i>Plage ouverte, libre</span><span><i style="background:repeating-linear-gradient(135deg,transparent 0 3px,var(--hatch) 3px 6px)"></i>Fermé</span><span>Clique ta réservation pour l’annuler</span></div>
+  <div class="legend" id="legend"></div>
+  <p class="note" id="note"></p>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="tmsg"></span><button id="tact" type="button"></button></div>
+<script type="module">
+import {firebaseConfig,PEOPLE,OPEN} from './config.js';
+const FB='https://www.gstatic.com/firebasejs/10.12.2/';
+let collection,query,where,onSnapshot,doc,runTransaction,deleteDoc;
+{
+const DAYS=Object.keys(OPEN).map(Number).sort((a,b)=>a-b);
+const H0=Math.min(...DAYS.map(d=>OPEN[d][0])),H1=Math.max(...DAYS.map(d=>OPEN[d][1]));
+const PER_WEEK=DAYS.reduce((s,d)=>s+OPEN[d][1]-OPEN[d][0],0);
+const DN=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const MN=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const color=n=>(PEOPLE.find(p=>p.n===n)||{c:'#888'}).c;
+let me=null;try{me=localStorage.getItem('agenda.me')}catch(e){}
+if(!PEOPLE.some(p=>p.n===me))me=null;
+let week=monday(new Date()),book={},db=null,unsub=null,readOnly=false,busy=false,ttimer=null;
+
+function setStatus(t,cls){const s=$('status');s.className='status '+(cls||'');s.querySelector('span').textContent=t}
+function toast(msg,label,fn){$('tmsg').textContent=msg;const b=$('tact');b.textContent=label||'';b.onclick=fn?()=>{hide();fn()}:null;$('toast').classList.add('on');clearTimeout(ttimer);ttimer=setTimeout(hide,fn?6000:3500)}
+function hide(){$('toast').classList.remove('on')}
+
+function renderWho(){
+  $('who').innerHTML='<span>Je suis</span>'+PEOPLE.map(p=>`<button class="chip" style="--p:${p.c}" aria-pressed="${p.n===me}" data-p="${esc(p.n)}"><span class="av">${p.n[0]}</span>${esc(p.n)}</button>`).join('');
+}
+function render(){
+  const now=new Date(),todayIso=iso(now);
+  const s=addD(week,1),e=addD(week,3);
+  $('wk').textContent=`${s.getDate()}${s.getMonth()!==e.getMonth()?' '+MN[s.getMonth()]:''} – ${e.getDate()} ${MN[e.getMonth()]} ${e.getFullYear()}`;
+  let h='<div></div>';
+  for(const wd of DAYS){
+    const d=addD(week,wd-1),[a,b]=OPEN[wd];
+    const freeLeft=me&&!readOnly&&Array.from({length:b-a},(_,i)=>a+i).some(hr=>!book[iso(d)+'_'+pad(hr)]&&new Date(d.getFullYear(),d.getMonth(),d.getDate(),hr+1)>now);
+    h+=`<div class="dh${iso(d)===todayIso?' today':''}"><h2>${DN[wd][0].toUpperCase()+DN[wd].slice(1)}</h2><small>${d.getDate()} ${MN[d.getMonth()]}</small><span class="rng">${a}h–${b}h</span>${freeLeft?`<button class="all" data-day="${iso(d)}" data-a="${a}" data-b="${b}">Tout réserver</button>`:''}</div>`;
+  }
+  for(let hr=H0;hr<H1;hr++){
+    h+=`<div class="hr">${hr}h</div>`;
+    for(const wd of DAYS){
+      const d=addD(week,wd-1),[a,b]=OPEN[wd];
+      if(hr<a||hr>=b){h+='<div class="c off" aria-hidden="true"></div>';continue}
+      const k=iso(d)+'_'+pad(hr),bk=book[k],past=new Date(d.getFullYear(),d.getMonth(),d.getDate(),hr+1)<=now;
+      const t=`${hr}h–${hr+1}h`,lab=`${DN[wd]} ${t}`;
+      let inner;
+      if(bk){const n=bk.person,mine=n===me;
+        inner=`<button class="slot ${mine?'mine':'theirs'}${past?' past':''}" style="--p:${color(n)}" data-k="${k}" ${past?'disabled':''} aria-label="${esc(lab)}, réservé par ${esc(n)}${mine?', cliquer pour annuler':''}"><span class="av">${esc(n[0])}</span><span class="nm">${esc(n)}</span><span class="t">${t}</span></button>`}
+      else inner=`<button class="slot free${past?' past':''}" data-k="${k}" ${past?'disabled':''} aria-label="${esc(lab)}, libre"><span class="plus">${past?'':'+'}</span><span class="lbl">${past?'Passé':'Réserver'}</span></button>`;
+      h+=`<div class="c open${hr===a?' first':''}">${inner}</div>`;
+    }
+  }
+  $('grid').style.setProperty('--n',DAYS.length);$('grid').innerHTML=h;
+  const cnt={};Object.values(book).forEach(x=>cnt[x.person]=(cnt[x.person]||0)+1);
+  $('legend').innerHTML=PEOPLE.map(p=>{const n=cnt[p.n]||0;return `<div class="pc" style="--p:${p.c}"><span class="av">${p.n[0]}</span><div style="flex:1"><b>${esc(p.n)}</b><small>${n} h réservée${n>1?'s':''} cette semaine</small><div class="meter"><i style="width:${Math.min(100,n/PER_WEEK*100)}%"></i></div></div></div>`}).join('');
+}
+function label(k){const [ds,hh]=k.split('_'),d=new Date(ds+'T00:00');const hr=+hh;return `${DN[d.getDay()]} ${hr}h–${hr+1}h`}
+
+async function put(k,data){
+  if(!db){if(data)book[k]=data;else delete book[k];render();return 'ok'}
+  const ref=doc(db,'bookings',k);
+  try{
+    if(data){
+      await runTransaction(db,async tx=>{const s=await tx.get(ref);if(s.exists())throw new Error('taken');tx.set(ref,data)});
+    }else await deleteDoc(ref);
+    return 'ok';
+  }catch(e){
+    if(e&&e.message==='taken')return 'taken';
+    if(e&&e.code==='permission-denied')return 'denied';
+    if(e&&e.code==='resource-exhausted')return 'full';
+    return 'err';
+  }
+}
+function report(r){
+  if(r==='taken')toast('Quelqu’un vient de prendre ce créneau.');
+  else if(r==='denied')toast('Réservation refusée par la base (règles Firebase).');
+  else if(r==='full')toast('Quota gratuit du jour atteint, réessaie demain.');
+  else if(r==='err')toast('Échec de l’enregistrement, réessaie.');
+}
+const rec=(k,p)=>({person:p,date:k.split('_')[0],hour:+k.split('_')[1],week:iso(week),at:Date.now()});
+
+async function act(k){
+  if(busy)return;
+  const bk=book[k];
+  if(!me){const w=$('who');w.classList.remove('ask');void w.offsetWidth;w.classList.add('ask');toast('Choisis d’abord qui tu es, en haut.');return}
+  if(readOnly){report('ro');return}
+  busy=true;
+  try{
+    if(!bk){
+      const r=await put(k,rec(k,me));
+      if(r==='ok')toast(`Réservé : ${label(k)}`,'Annuler',()=>put(k,null).then(x=>x!=='ok'&&report(x)));else report(r);
+    }else if(bk.person===me){
+      const prev={...bk};const r=await put(k,null);
+      if(r==='ok')toast(`Libéré : ${label(k)}`,'Annuler',()=>put(k,prev).then(x=>x!=='ok'&&report(x)));else report(r);
+    }else{
+      const prev={...bk};
+      toast(`Réservé par ${bk.person}.`,'Libérer',async()=>{const r=await put(k,null);if(r==='ok')toast(`Créneau de ${prev.person} libéré.`,'Annuler',()=>put(k,prev));else report(r)});
+    }
+  }finally{busy=false}
+}
+async function bookDay(ds,a,b){
+  if(busy||!me)return;busy=true;let n=0;const now=new Date();
+  try{for(let hr=a;hr<b;hr++){const k=ds+'_'+pad(hr),d=new Date(ds+'T00:00');
+    if(book[k]||new Date(d.getFullYear(),d.getMonth(),d.getDate(),hr+1)<=now)continue;
+    const r=await put(k,rec(k,me));if(r==='ok')n++;else if(r!=='taken'){report(r);break}}
+  }finally{busy=false}
+  if(n)toast(`${n} h réservée${n>1?'s':''} le ${label(ds+'_'+pad(a)).split(' ')[0]}.`);
+}
+
+function sub(){
+  if(unsub){unsub();unsub=null}
+  if(!db)return;
+  book={};render();setStatus('Chargement…');
+  const t=setTimeout(()=>setStatus('Données injoignables pour l’instant','warn'),10000);
+  unsub=onSnapshot(query(collection(db,'bookings'),where('week','==',iso(week))),s=>{
+    if(!s.metadata.fromCache){clearTimeout(t);setStatus('Partagé · à jour en direct','ok')}
+    const b={};s.docs.forEach(d=>{const x=d.data();if(x&&typeof x.person==='string'&&PEOPLE.some(p=>p.n===x.person))b[d.id]=x});
+    book=b;render();
+  },e=>{clearTimeout(t);setStatus(e&&e.code==='permission-denied'?'Lecture refusée (règles Firebase)':'Synchronisation interrompue','warn')});
+}
+function go(w){week=w;db?sub():(render())}
+
+$('who').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;me=b.dataset.p;try{localStorage.setItem('agenda.me',me)}catch(x){}renderWho();render()});
+$('grid').addEventListener('click',e=>{const a=e.target.closest('.all');if(a){bookDay(a.dataset.day,+a.dataset.a,+a.dataset.b);return}const b=e.target.closest('.slot');if(b&&!b.disabled)act(b.dataset.k)});
+$('prev').onclick=()=>go(addD(week,-7));
+$('next').onclick=()=>go(addD(week,7));
+$('today').onclick=()=>go(monday(new Date()));
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()});
+setInterval(render,60000);
+
+renderWho();render();
+$('note').textContent='Ouvert '+DAYS.map(d=>`le ${DN[d]} ${OPEN[d][0]}h–${OPEN[d][1]}h`).join(', ').replace(/, ([^,]*)$/,' et $1')+'. Une personne par heure dans l’espace.';
+if(firebaseConfig&&firebaseConfig.projectId&&!/REMPLACER/.test(firebaseConfig.apiKey||'')){
+  setStatus('Connexion…');
+  Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-firestore.js')]).then(([app,fs])=>{
+    ({collection,query,where,onSnapshot,doc,runTransaction,deleteDoc}=fs);
+    db=fs.getFirestore(app.initializeApp(firebaseConfig));sub();
+  }).catch(()=>setStatus('Impossible de joindre Firebase : vérifie la connexion ou config.js','warn'));
+}else setStatus('Mode démo : Firebase pas encore configuré, rien n’est partagé','warn');
+}
+</script>
+</body>
+</html>
