@@ -16,7 +16,8 @@ export const firebaseConfig = {
 export const PEOPLE = [
   { n: "Caroline", c: "#D9532B" },
   { n: "Georg",    c: "#2D63D6" },
-  { n: "Florence", c: "#A8306F" }
+  { n: "Florence", c: "#A8306F" },
+  { n: "Farah",    c: "#0B7A6F" }
 ];
 
 // 3) Les plages ouvertes : jour de la semaine (1 = lundi ... 5 = vendredi) : [heure début, heure fin]

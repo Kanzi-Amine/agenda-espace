@@ -1,6 +1,6 @@
 # Agenda partagé : réservation de l'espace de travail
 
-Une page web à ouvrir par simple lien (aucun compte demandé). Les plages ouvertes sont le mardi de 13h à 19h, le mercredi de 9h à 13h et le jeudi de 13h à 19h, par tranches d'une heure et avec une personne par heure. Caroline, Georg et Florence ont chacun leur couleur.
+Une page web à ouvrir par simple lien (aucun compte demandé). Les plages ouvertes sont le mardi de 13h à 19h, le mercredi de 9h à 13h et le jeudi de 13h à 19h, par tranches d'une heure et avec une personne par heure. Caroline, Georg, Florence et Farah ont chacun leur couleur.
 
 - **Hébergement de la page** : GitHub Pages (gratuit)
 - **Stockage partagé des réservations** : Firebase Firestore, offre gratuite Spark
